@@ -1,5 +1,7 @@
 pipeline {
-    agent 'test-vm-agent'
+    agent 
+    { label 'test-vm-agent'
+    }
 
     options {
         skipDefaultCheckout(true)
