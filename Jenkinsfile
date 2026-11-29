@@ -1,5 +1,5 @@
 pipeline {
-    agent test-vm-agent
+    agent 'test-vm-agent'
 
     options {
         skipDefaultCheckout(true)
@@ -369,13 +369,13 @@ pipeline {
                 checkout scm
             }
         }
-
+*/
         /*
         =====================================================
         NODE APP
         =====================================================
         */
-        stage('Build Node.js App') {
+/*        stage('Build Node.js App') {
             when {
                 expression {
                     def changes = sh(
@@ -394,8 +394,8 @@ pipeline {
                 }
             }
         }
-
-        stage('SonarQube Analysis - Node App') {
+*/
+/*        stage('SonarQube Analysis - Node App') {
             when {
                 expression {
                     def changes = sh(
@@ -426,8 +426,8 @@ pipeline {
                 }
             }
         }
-
-        stage('Deploy Node.js App') {
+*/
+/*       stage('Deploy Node.js App') {
             when {
                 expression {
                     def changes = sh(
@@ -452,13 +452,13 @@ pipeline {
                 }
             }
         }
-
+*/
         /*
         =====================================================
         STATIC WEB APP
         =====================================================
         */
-        stage('Build Static Web App') {
+/*        stage('Build Static Web App') {
             when {
                 expression {
                     def changes = sh(
@@ -507,8 +507,8 @@ pipeline {
                 }
             }
         }
-
-        stage('Deploy Static Web App') {
+*/
+/*        stage('Deploy Static Web App') {
             when {
                 expression {
                     def changes = sh(
@@ -535,8 +535,8 @@ pipeline {
                 }
             }
         }
-    /*}*/
-
+    }*/
+/*
     post {
         always {
             echo 'Cleaning workspace and logging out Docker'
@@ -549,6 +549,6 @@ pipeline {
             echo 'Pipeline failed'
         }
     }
-/*}*/
+}
 */
 
