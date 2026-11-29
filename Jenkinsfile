@@ -535,7 +535,7 @@ pipeline {
                 }
             }
         }
-    }
+    /*}*/
 
     post {
         always {
