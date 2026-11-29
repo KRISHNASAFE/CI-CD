@@ -48,54 +48,41 @@ stage('Detect Application Changes') {
     steps {
         script {
 
-            def currentCommit = sh(
-                script: 'git rev-parse HEAD',
-                returnStdout: true
-            ).trim()
+            def changedFiles = []
 
-            def previousCommit = env.GIT_PREVIOUS_SUCCESSFUL_COMMIT
-
-            def buildNode = false
-            def buildWeb = false
-
-            if (previousCommit &&
-                sh(
-                    script: "git cat-file -e '${previousCommit}^{commit}' 2>/dev/null",
-                    returnStatus: true
-                ) == 0) {
-
-                echo "Previous successful commit: ${previousCommit}"
-                echo "Current commit: ${currentCommit}"
-
-                def changes = sh(
-                    script: "git diff --name-only ${previousCommit} ${currentCommit}",
-                    returnStdout: true
-                ).trim()
-
-                echo "Changed files:\n${changes}"
-
-                def changedFiles = changes ?
-                    changes.readLines() : []
-
-                buildNode = changedFiles.any {
-                    it.startsWith('node-app/')
+            // Read changes reported by Jenkins Git checkout
+            for (changeSet in currentBuild.changeSets) {
+                for (entry in changeSet.items) {
+                    for (file in entry.affectedFiles) {
+                        changedFiles.add(file.path)
+                    }
                 }
+            }
 
-                buildWeb = changedFiles.any {
-                    it.startsWith('multi-app/')
-                }
+            echo "Changed files detected by Jenkins:"
+            changedFiles.each {
+                echo " - ${it}"
+            }
+
+            def isFirstBuild = currentBuild.previousBuild == null
+
+            if (isFirstBuild) {
+
+                echo "First Jenkins build: building both applications"
+
+                env.BUILD_NODE = 'true'
+                env.BUILD_WEB = 'true'
 
             } else {
 
-                echo 'No previous successful build available.'
-                echo 'Running both applications.'
+                env.BUILD_NODE = changedFiles.any {
+                    it.startsWith('node-app/')
+                }.toString()
 
-                buildNode = true
-                buildWeb = true
+                env.BUILD_WEB = changedFiles.any {
+                    it.startsWith('multi-app/')
+                }.toString()
             }
-
-            env.BUILD_NODE = buildNode.toString()
-            env.BUILD_WEB = buildWeb.toString()
 
             echo "================================"
             echo "NODE APP: ${env.BUILD_NODE}"
