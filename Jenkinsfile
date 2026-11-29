@@ -549,6 +549,6 @@ pipeline {
             echo 'Pipeline failed'
         }
     }
-}
+/*}*/
 */
 
