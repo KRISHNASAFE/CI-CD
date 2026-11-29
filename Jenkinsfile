@@ -12,9 +12,7 @@ pipeline {
         DOCKER_REGISTRY_CREDS = 'DOCKER_REGISTRY_CREDS'
         SONAR_HOST_URL = credentials('sonar-host-url')
 
-        BUILD_NODE = 'false'
-        BUILD_WEB = 'false'
-    }
+        }
 
     stages {
 
@@ -45,59 +43,67 @@ pipeline {
         // 2. CHANGE DETECTION
         // ==========================================
 
-        stage('Detect Application Changes') {
-            steps {
-                script {
+        
+stage('Detect Application Changes') {
+    steps {
+        script {
 
-                    def currentCommit = sh(
-                        script: 'git rev-parse HEAD',
-                        returnStdout: true
-                    ).trim()
+            def currentCommit = sh(
+                script: 'git rev-parse HEAD',
+                returnStdout: true
+            ).trim()
 
-                    def previousCommit =
-                        env.GIT_PREVIOUS_SUCCESSFUL_COMMIT
+            def previousCommit = env.GIT_PREVIOUS_SUCCESSFUL_COMMIT
 
-                    if (previousCommit &&
-                        sh(
-                            script: "git cat-file -e '${previousCommit}^{commit}' 2>/dev/null",
-                            returnStatus: true
-                        ) == 0) {
+            def buildNode = false
+            def buildWeb = false
 
-                        echo "Comparing commits:"
-                        echo "Previous: ${previousCommit}"
-                        echo "Current: ${currentCommit}"
+            if (previousCommit &&
+                sh(
+                    script: "git cat-file -e '${previousCommit}^{commit}' 2>/dev/null",
+                    returnStatus: true
+                ) == 0) {
 
-                        def changes = sh(
-                            script: "git diff --name-only ${previousCommit} ${currentCommit}",
-                            returnStdout: true
-                        ).trim()
+                echo "Previous successful commit: ${previousCommit}"
+                echo "Current commit: ${currentCommit}"
 
-                        echo "Changed files:\n${changes}"
+                def changes = sh(
+                    script: "git diff --name-only ${previousCommit} ${currentCommit}",
+                    returnStdout: true
+                ).trim()
 
-                        env.BUILD_NODE =
-                            changes.readLines().any {
-                                it.startsWith('node-app/')
-                            } ? 'true' : 'false'
+                echo "Changed files:\n${changes}"
 
-                        env.BUILD_WEB =
-                            changes.readLines().any {
-                                it.startsWith('multi-app/')
-                            } ? 'true' : 'false'
+                def changedFiles = changes ?
+                    changes.readLines() : []
 
-                    } else {
-
-                        echo 'First build or previous commit unavailable.'
-                        echo 'Building both applications.'
-
-                        env.BUILD_NODE = 'true'
-                        env.BUILD_WEB = 'true'
-                    }
-
-                    echo "Node App Changes: ${env.BUILD_NODE}"
-                    echo "Static Web Changes: ${env.BUILD_WEB}"
+                buildNode = changedFiles.any {
+                    it.startsWith('node-app/')
                 }
+
+                buildWeb = changedFiles.any {
+                    it.startsWith('multi-app/')
+                }
+
+            } else {
+
+                echo 'No previous successful build available.'
+                echo 'Running both applications.'
+
+                buildNode = true
+                buildWeb = true
             }
+
+            env.BUILD_NODE = buildNode.toString()
+            env.BUILD_WEB = buildWeb.toString()
+
+            echo "================================"
+            echo "NODE APP: ${env.BUILD_NODE}"
+            echo "WEB APP:  ${env.BUILD_WEB}"
+            echo "================================"
         }
+    }
+}
 
         // ==========================================
         // 3. NODE.JS APPLICATION
