@@ -3,28 +3,88 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Book Management Library Application</title>
+    <title>Library Catalog Manager</title>
     <link rel="stylesheet" href="book.css">
 </head>
-    
 <body>
-    <h1>Manage Library !!!</h1>
-    <h2>------------------</h2>
-    <div class="container">
-        <p class="name"> Name: 
-            <input type="text" placeholder="book name">
-        </p>
-        <p class="author"> Author:  
-            <input type="text" placeholder="author">
-        </p>
-        <p class="type">
-            Type:
-            <input type="radio">Fiction
-            <input type="radio">Computer Programming
-            <input type="radio">Cooking
-        </p>
+    <div class="app-shell">
+        <header class="header">
+            <div>
+                <h1>Library Manager</h1>
+                <p class="subtitle">Organize and track your book collection</p>
+            </div>
+            <span id="bookCount" class="count-badge">0 Books</span>
+        </header>
+
+        <div id="statusToast" class="toast hidden"></div>
+
+        <!-- Add Book Card -->
+        <section class="card">
+            <h2 class="card-title">Add New Book</h2>
+            <form id="bookForm">
+                <div class="form-grid">
+                    <div class="field">
+                        <label for="bookName">Book Title</label>
+                        <input type="text" id="bookName" placeholder="e.g., Clean Code" required>
+                    </div>
+
+                    <div class="field">
+                        <label for="bookAuthor">Author</label>
+                        <input type="text" id="bookAuthor" placeholder="e.g., Robert C. Martin" required>
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label>Category</label>
+                    <div class="pill-group">
+                        <label class="pill">
+                            <input type="radio" name="bookType" value="Fiction" checked>
+                            <span>Fiction</span>
+                        </label>
+                        <label class="pill">
+                            <input type="radio" name="bookType" value="Computer Programming">
+                            <span>Computer Programming</span>
+                        </label>
+                        <label class="pill">
+                            <input type="radio" name="bookType" value="Cooking">
+                            <span>Cooking</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn-primary">+ Add to Library</button>
+                </div>
+            </form>
+        </section>
+
+        <!-- Book List Card -->
+        <section class="card">
+            <div class="catalog-header">
+                <h2 class="card-title">Saved Books</h2>
+                <input type="text" id="searchInput" class="search-box" placeholder="Search by title or author...">
+            </div>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Book Title</th>
+                            <th>Author</th>
+                            <th>Category</th>
+                            <th class="text-right">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="bookList">
+                        <tr>
+                            <td colspan="4" class="empty-state">Loading books...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
     </div>
-    <button class="item">Add Item</button>
+
     <script src="book.js"></script>
 </body>
 </html>
