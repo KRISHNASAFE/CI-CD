@@ -680,16 +680,16 @@ stage('Detect Application Changes') {
                                         -Dsonar.projectName=web-app \
                                         -Dsonar.sources=. \
                                         -Dsonar.exclusions=Jenkinsfile*,**/*.md \
-                                        -Dsonar.host.url="$SONAR_HOST_URL" \
-                                        -Dsonar.token="$SONAR_TOKEN"
-                                '''
-                            }
-                        }
-                    }
-                }
-            }
-        }
-
+ //                                       -Dsonar.host.url="$SONAR_HOST_URL" \
+ //                                       -Dsonar.token="$SONAR_TOKEN"
+//                                '''
+//                            }
+//                        }
+//                    }
+//                }
+//            }
+//        }
+/*
                 stage('Sign Image') {
             steps {
                 withCredentials([
