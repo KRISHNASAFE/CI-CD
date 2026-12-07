@@ -245,7 +245,7 @@ pipeline {
                             --format='{{index .RepoDigests 0}}' \
                             "$IMAGE")
 
-                        export PATH="/home/test/cosign/cosign:$PATH"
+                        export PATH="/home/test/cosign:$PATH"
                         cosign version
 
                         cosign sign --yes \
@@ -419,7 +419,7 @@ pipeline {
                             --format='{{index .RepoDigests 0}}' \
                             "$IMAGE")
                         
-                        export PATH="/home/test/cosign/cosign:$PATH"
+                        export PATH="/home/test/cosign:$PATH"
                         cosign version
 
                         cosign sign --yes \
