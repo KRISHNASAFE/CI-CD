@@ -107,3 +107,4 @@ function escapeHTML(str) {
     div.textContent = str;
     return div.innerHTML;
 }
+
