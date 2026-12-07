@@ -153,6 +153,7 @@ stage('Detect Application Changes') {
                                         -Dsonar.projectName=node-app \
                                         -Dsonar.sources=. \
                                         -Dsonar.exclusions=node_modules/** \
+                                        -Dsonar.nodejs.executable=/usr/bin/node\
                                         -Dsonar.host.url="$SONAR_HOST_URL" \
                                         -Dsonar.token="$SONAR_TOKEN"
                                 '''
