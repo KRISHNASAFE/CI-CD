@@ -245,6 +245,9 @@ pipeline {
                             --format='{{index .RepoDigests 0}}' \
                             "$IMAGE")
 
+                        export PATH="/home/test/cosign/cosign:$PATH"
+                        cosign version
+
                         cosign sign --yes \
                             --key "${COSIGN_KEY}" \
                             "${IMAGE_DIGEST}"
