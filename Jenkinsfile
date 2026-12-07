@@ -1,4 +1,3 @@
-
 pipeline {
     agent {
         label 'test-vm-agent'
@@ -12,6 +11,9 @@ pipeline {
     environment {
         DOCKER_REGISTRY_CREDS = 'DOCKER_REGISTRY_CREDS'
         SONAR_HOST_URL = credentials('sonar-host-url')
+
+        // Automatic Docker image versioning
+        IMAGE_TAG = "v${BUILD_NUMBER}"
     }
 
     stages {
@@ -49,7 +51,6 @@ pipeline {
 
                     def changedFiles = []
 
-                    // Read changes reported by Jenkins Git checkout
                     for (changeSet in currentBuild.changeSets) {
                         for (entry in changeSet.items) {
                             for (file in entry.affectedFiles) {
@@ -87,6 +88,7 @@ pipeline {
                     echo "================================"
                     echo "NODE APP: ${env.BUILD_NODE}"
                     echo "WEB APP:  ${env.BUILD_WEB}"
+                    echo "IMAGE TAG: ${env.IMAGE_TAG}"
                     echo "================================"
                 }
             }
@@ -97,7 +99,6 @@ pipeline {
         // ==========================================
 
         stage('Build Node.js App') {
-
             when {
                 expression {
                     env.BUILD_NODE == 'true'
@@ -123,7 +124,6 @@ pipeline {
         // ==========================================
 
         stage('SonarQube Analysis - Node App') {
-
             when {
                 expression {
                     env.BUILD_NODE == 'true'
@@ -169,7 +169,6 @@ pipeline {
         // ==========================================
 
         stage('Deploy Node.js App') {
-
             when {
                 expression {
                     env.BUILD_NODE == 'true'
@@ -189,15 +188,20 @@ pipeline {
                     sh '''
                         echo "Building Node.js Docker image"
 
+                        echo "Image version: ${IMAGE_TAG}"
+
                         docker build \
-                            -t "$DOCKER_USERNAME/node-app:v1" \
+                            -t "$DOCKER_USERNAME/node-app:${IMAGE_TAG}" \
                             ./node-app
 
                         echo "$DOCKER_PASSWORD" | docker login \
                             -u "$DOCKER_USERNAME" \
                             --password-stdin
 
-                        docker push "$DOCKER_USERNAME/node-app:v1"
+                        docker push \
+                            "$DOCKER_USERNAME/node-app:${IMAGE_TAG}"
+
+                        echo "Node.js image pushed successfully"
                     '''
                 }
             }
@@ -208,7 +212,6 @@ pipeline {
         // ==========================================
 
         stage('Sign & Verify Node.js Image') {
-
             when {
                 expression {
                     env.BUILD_NODE == 'true'
@@ -234,7 +237,13 @@ pipeline {
                 ]) {
 
                     sh '''
-                        IMAGE_DIGEST=$(docker inspect --format='{{index .RepoDigests 0}}' "$DOCKER_USERNAME/node-app:v1")
+                        IMAGE="$DOCKER_USERNAME/node-app:${IMAGE_TAG}"
+
+                        echo "Signing image: $IMAGE"
+
+                        IMAGE_DIGEST=$(docker inspect \
+                            --format='{{index .RepoDigests 0}}' \
+                            "$IMAGE")
 
                         cosign sign --yes \
                             --key "${COSIGN_KEY}" \
@@ -243,6 +252,8 @@ pipeline {
                         cosign verify \
                             --key cosign.pub \
                             "${IMAGE_DIGEST}"
+
+                        echo "Node.js image signed and verified"
                     '''
                 }
             }
@@ -253,7 +264,6 @@ pipeline {
         // ==========================================
 
         stage('Build Static Web App') {
-
             when {
                 expression {
                     env.BUILD_WEB == 'true'
@@ -283,7 +293,6 @@ pipeline {
         // ==========================================
 
         stage('SonarQube Analysis - Web App') {
-
             when {
                 expression {
                     env.BUILD_WEB == 'true'
@@ -329,7 +338,6 @@ pipeline {
         // ==========================================
 
         stage('Deploy Static Web App') {
-
             when {
                 expression {
                     env.BUILD_WEB == 'true'
@@ -351,14 +359,19 @@ pipeline {
                         sh '''
                             echo "Building Static Web Docker image"
 
+                            echo "Image version: ${IMAGE_TAG}"
+
                             docker build \
-                                -t "$DOCKER_USERNAME/webimage:v5" .
+                                -t "$DOCKER_USERNAME/webimage:${IMAGE_TAG}" .
 
                             echo "$DOCKER_PASSWORD" | docker login \
                                 -u "$DOCKER_USERNAME" \
                                 --password-stdin
 
-                            docker push "$DOCKER_USERNAME/webimage:v5"
+                            docker push \
+                                "$DOCKER_USERNAME/webimage:${IMAGE_TAG}"
+
+                            echo "Static Web image pushed successfully"
                         '''
                     }
                 }
@@ -370,7 +383,6 @@ pipeline {
         // ==========================================
 
         stage('Sign & Verify Web App Image') {
-
             when {
                 expression {
                     env.BUILD_WEB == 'true'
@@ -396,7 +408,13 @@ pipeline {
                 ]) {
 
                     sh '''
-                        IMAGE_DIGEST=$(docker inspect --format='{{index .RepoDigests 0}}' "$DOCKER_USERNAME/webimage:v5")
+                        IMAGE="$DOCKER_USERNAME/webimage:${IMAGE_TAG}"
+
+                        echo "Signing image: $IMAGE"
+
+                        IMAGE_DIGEST=$(docker inspect \
+                            --format='{{index .RepoDigests 0}}' \
+                            "$IMAGE")
 
                         cosign sign --yes \
                             --key "${COSIGN_KEY}" \
@@ -405,6 +423,8 @@ pipeline {
                         cosign verify \
                             --key cosign.pub \
                             "${IMAGE_DIGEST}"
+
+                        echo "Static Web image signed and verified"
                     '''
                 }
             }
@@ -425,7 +445,8 @@ pipeline {
         }
 
         success {
-            echo 'CI/CD Pipeline executed successfully'
+            echo "CI/CD Pipeline executed successfully"
+            echo "Docker image version: ${IMAGE_TAG}"
         }
 
         failure {
