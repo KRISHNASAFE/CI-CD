@@ -230,10 +230,15 @@ pipeline {
                         credentialsId: 'cosign-private-key',
                         variable: 'COSIGN_KEY'
                     ),
+		    file (
+		    	 credentialsId: 'cosign-public-key',
+			 variable: 'COSIGN_PUB'
+		    ),
                     string(
                         credentialsId: 'cosign-password',
                         variable: 'COSIGN_PASSWORD'
                     )
+
                 ]) {
 
                     sh '''
@@ -253,7 +258,7 @@ pipeline {
                             "${IMAGE_DIGEST}"
 
                         cosign verify \
-                            --key cosign.pub \
+                            --key "${COSIGN_PUB}" \
                             "${IMAGE_DIGEST}"
 
                         echo "Node.js image signed and verified"
@@ -404,6 +409,10 @@ pipeline {
                         credentialsId: 'cosign-private-key',
                         variable: 'COSIGN_KEY'
                     ),
+		    file(
+		    	credentialsId: 'cosign-public-key',
+		    	variable: 'COSIGN_PUB'
+			),
                     string(
                         credentialsId: 'cosign-password',
                         variable: 'COSIGN_PASSWORD'
@@ -427,7 +436,7 @@ pipeline {
                             "${IMAGE_DIGEST}"
 
                         cosign verify \
-                            --key cosign.pub \
+                            --key "${COSIGN_PUB}" \
                             "${IMAGE_DIGEST}"
 
                         echo "Static Web image signed and verified"
